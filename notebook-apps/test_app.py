@@ -103,6 +103,10 @@ async def main():
             if txt.count("$") >= 2: probs.append("unrendered math ($) on tab '%s'" % t[:40])
             if await act.locator(".katex-error").count(): probs.append("KaTeX error on tab '%s': %s" % (t[:40], (await act.locator(".katex-error").first.inner_text())[:80]))
             await pg.screenshot(path="%s_%02d.png" % (SHOT, stats["tabs"]), full_page=True)
+        if not await ctx.locator("#summary").count():
+            print("STATS", stats); print("CONSOLE ERRORS", cons[:5]); print("PROBLEMS (%d)" % len(probs))
+            for x in probs: print(" -", x)
+            await b.close(); return
         await ctx.locator("#summary").click(); await idle()
         s = await ctx.locator("#summary_out").inner_text()
         if len(s.strip()) < 40 or "Error" in s: probs.append("summary failed")

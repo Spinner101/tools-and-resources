@@ -9,7 +9,7 @@ Copy this file, nbapp/ and apps_workflow.yml into a course repo (apps/build_site
 Each app is bundled with the engine (nbapp/) and its notebook copied from notebooks/, so the site always
 matches the notebooks in the repo. Re-run after a notebook changes, then commit docs/ and push.
 """
-import os, shutil, subprocess, sys, tempfile, json, html
+import os, re, shutil, subprocess, sys, tempfile, json, html
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -35,8 +35,9 @@ def main():
                             ignore=shutil.ignore_patterns("__pycache__"))
             shutil.copy(os.path.join(REPO, nb), tmp)
             open(os.path.join(tmp, "app.py"), "w").write(APP_PY.format(nb=os.path.basename(nb), course=COURSE))
-            code = open(os.path.join(REPO, nb), encoding="utf-8").read()
-            extra = [m for m in ("pandas", "scipy") if ("import %s" % m) in code or ("from %s" % m) in code]
+            cells = json.load(open(os.path.join(REPO, nb), encoding="utf-8"))["cells"]
+            code = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "code")
+            extra = [m for m in ("pandas", "scipy") if re.search(r"(?m)^\s*(?:import|from)\s[^\n]*\b%s\b" % m, code)]
             open(os.path.join(tmp, "requirements.txt"), "w").write("\n".join(["numpy", "matplotlib"] + extra) + "\n")
             subprocess.run([shutil.which("shinylive") or "shinylive", "export", tmp, DOCS, "--subdir", "apps/" + key], check=True)
     open(os.path.join(DOCS, ".nojekyll"), "w").close()

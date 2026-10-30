@@ -227,6 +227,9 @@ def make_app(nb_path, course="", strip_embedded_images=None):
         ui.head_content(ui.tags.style(CSS), ui.HTML(KATEX_JS)),
         ui.div(ui.h1(title), ui.div(course + " · interactive version of the Colab notebook · " + ("runs in your browser; nothing is sent anywhere" if IN_BROWSER else "runs on this computer"), class_="sub"),
                class_="apphead"),
+        (ui.div(ui.HTML("<b>The notebook's set-up step failed:</b> <code>%s</code>. Some tools below will not work. "
+                        "Reload the page; if it persists, tell your instructor." % html.escape((probe.setup_output or {}).get("error", ""))),
+                class_="nberr", style="margin:0 0 10px") if (probe.setup_output or {}).get("error") else ""),
         ui.navset_pill_list(*panels, widths=(2, 10)),
         title=title)
 
